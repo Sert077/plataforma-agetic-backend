@@ -1,0 +1,8 @@
+export { TramiteArchivoController } from './tramite-archivo.controller'
+export { CatalogoCategoriaController } from './catalogo-categoria.controller'
+export { CatalogoTramiteController } from './catalogo-tramite.controller'
+export { TramiteCertificacionController } from './tramite-certificacion.controller'
+export { TramiteNotificacionController } from './tramite-notificacion.controller'
+export { TramitePasoController } from './tramite-paso.controller'
+export { TramitePublicoController } from './tramite-publico.controller'
+export { TramiteController } from './tramite.controller'

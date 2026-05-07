@@ -1,0 +1,5 @@
+export { AsignacionPermisoRepository } from './asignacion-permiso.repository'
+export { ConexionRepository } from './conexion.repository'
+export { FlujoRepository } from './flujo.repository'
+export { NodoRepository } from './nodo.repository'
+export { UsuarioAsignadoRepository } from './usuario-asignado.repository'

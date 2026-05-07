@@ -1,0 +1,5 @@
+export { AsignacionPermiso } from './asignacion-permiso.entity'
+export { Conexion } from './conexion.entity'
+export { Flujo } from './flujo.entity'
+export { Nodo } from './nodo.entity'
+export { UsuarioAsignado } from './usuario-asignado.entity'

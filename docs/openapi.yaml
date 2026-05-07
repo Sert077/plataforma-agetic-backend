@@ -1,0 +1,6266 @@
+openapi: 3.0.0
+info:
+  title: Plataforma de Trámites y Certificaciones
+  version: v1.0.3
+  description: Documentación del proyecto Plataforma de Trámites y Certificaciones
+  contact:
+    name: agetic@agetic.gob.bo
+servers:
+  - url: '{protocol}://{host}/{path}'
+    variables:
+      protocol:
+        enum:
+          - http
+          - https
+        default: http
+      host:
+        default: localhost:3000
+        description: Host asignado por el proveedor
+      path:
+        default: api
+        description: Ruta asignada por el proveedor
+tags: []
+paths:
+  /estado:
+    get:
+      operationId: AppController_verificarEstado
+      summary: API para obtener el estado de la aplicación
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Estado
+  /ppe/notificacion/{codigoSeguimiento}:
+    post:
+      operationId: PPEController_notificacion
+      parameters:
+        - name: codigoSeguimiento
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificacionDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - PPE
+  /aprobaciones/notificacion:
+    post:
+      operationId: AprobacionCDController_notificacion
+      summary: Realiza la notificación de aprobación
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificacionMultipleDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Aprobaciones CD3
+  /autorizacion/permisos:
+    get:
+      operationId: AuthorizationController_obtenerRoles
+      summary: API para obtener las politicas definidas en formato CASBIN
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Autorización
+      security:
+        - bearer: []
+  /autorizacion/roles:
+    get:
+      operationId: RolController_listar
+      summary: API para obtener el listado de Roles
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Roles
+      security:
+        - bearer: []
+  /autorizacion/roles/{id}/activacion:
+    patch:
+      operationId: RolController_activar
+      summary: API para activar un rol
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Roles
+      security:
+        - bearer: []
+  /autorizacion/roles/{id}/inactivacion:
+    patch:
+      operationId: RolController_inactivar
+      summary: API para inactivar un rol
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Roles
+      security:
+        - bearer: []
+  /cambiarRol:
+    patch:
+      operationId: AuthenticationController_changeRol
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioRolDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Autenticación
+      security:
+        - bearer: []
+  /ciudadania-auth:
+    get:
+      operationId: AuthenticationController_loginCiudadania
+      summary: API para autenticación con ciudadania digital
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Autenticación
+  /ciudadania-autorizar:
+    get:
+      operationId: AuthenticationController_loginCiudadaniaCallback
+      summary: API para autorización con ciudadania digital
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Autenticación
+  /logout:
+    get:
+      operationId: AuthenticationController_salirCiudadania
+      summary: API para logout digital
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Autenticación
+      security:
+        - bearer: []
+  /token:
+    post:
+      operationId: RefreshTokensController_getAccessToken
+      summary: API que actualiza el token de acceso usando un refresh token
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Refresh Token
+  /{id}:
+    delete:
+      operationId: RefreshTokensController_eliminarRefreshToken
+      summary: API que elimina el refresh token
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Refresh Token
+      security:
+        - bearer: []
+  /usuarios:
+    get:
+      operationId: UsuarioController_listar
+      summary: API para obtener el listado de usuarios
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+    post:
+      operationId: UsuarioController_crear
+      summary: API para crear un nuevo usuario
+      parameters: []
+      requestBody:
+        required: true
+        description: >-
+          Esta API permite crear un nuevo usuario utilizando los datos
+          proporcionados en el cuerpo de la solicitud.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearUsuarioPlataformaDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/cuenta/perfil:
+    get:
+      operationId: UsuarioController_obtenerPerfil
+      summary: Obtiene la información del perfil del usuario
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/{id}/administrador-plataforma:
+    patch:
+      operationId: UsuarioController_actualizarAdministradorPlataforma
+      summary: Actualiza datos de un usuario
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: >-
+          Esta API permite actualizar los datos de un usuario utilizando los
+          atributos proporcionados en el cuerpo de la solicitud.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarUsuarioRolDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/{id}:
+    patch:
+      operationId: UsuarioController_actualizarDatos
+      summary: Actualiza datos de un usuario
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: >-
+          Esta API permite actualizar los datos de un usuario utilizando los
+          atributos proporcionados en el cuerpo de la solicitud.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarUsuarioRolDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/contrastar:
+    post:
+      operationId: UsuarioController_constrastarPersona
+      summary: Verifica con segip los datos de la persona
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonaDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/{idUsuario}/inactivacion/{idEntidad}:
+    patch:
+      operationId: UsuarioController_inactivarUsuarioEntidad
+      summary: Inactiva un usuario que pertenecen a una entidad
+      parameters:
+        - name: idEntidad
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/{idUsuario}/activacion/{idEntidad}:
+    patch:
+      operationId: UsuarioController_activarUsuarioEntidad
+      summary: Inactiva un usuario que pertenecen a una entidad
+      parameters:
+        - name: idEntidad
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/{idUsuario}/administrador-plataforma/inactivacion:
+    patch:
+      operationId: UsuarioController_inactivarUsuarioAdministradorPlataforma
+      summary: Inactiva un usuario administrador de plataforma
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /usuarios/{idUsuario}/administrador-plataforma/activacion:
+    patch:
+      operationId: UsuarioController_activarUsuarioAdministradorPlataforma
+      summary: activa un usuario administrador de plataforma
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Usuarios
+      security:
+        - bearer: []
+  /grupos:
+    get:
+      operationId: GrupoController_listar
+      summary: Listar todos los grupos pertenecientes a una entidad con paginación
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+    post:
+      operationId: GrupoController_crear
+      summary: Crear un nuevo grupo
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearGrupoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}:
+    get:
+      operationId: GrupoController_obtenerPorId
+      summary: Obtien el detalle del grupo mediante su id
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+    patch:
+      operationId: GrupoController_actualizar
+      summary: Actualiza los datos de un grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarGrupoDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/nombre/{nombreGrupo}:
+    get:
+      operationId: GrupoController_obtenerPorNombre
+      summary: Obtien el detalle del grupo mediante su id
+      parameters:
+        - name: nombreGrupo
+          required: true
+          in: path
+          example: SOLICITANTE
+          schema:
+            type: string
+        - name: GrupoNombreDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/listar/todos:
+    get:
+      operationId: GrupoController_listarSimple
+      summary: Listar todos grupos pertenecientes a una entidad
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}/usuarios:
+    get:
+      operationId: GrupoController_listarUsuarios
+      summary: Listar todos los usuarios pertenecientes a un grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}/usuario-rol:
+    get:
+      operationId: GrupoController_listarOperadoresPorIdGrupo
+      summary: Obtiene una lista de usuario-rol por grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}/asignacion:
+    post:
+      operationId: GrupoController_asignarUsuario
+      summary: Asigna un usuario a un grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/idUsuariosDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupoUsuario}/desasignacion:
+    patch:
+      operationId: GrupoController_desasignarUsuario
+      summary: Inactiva la asignacion de un usuario a un grupo
+      parameters:
+        - name: idGrupoUsuario
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUsuarioUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/idUsuariosDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}/publicar:
+    patch:
+      operationId: GrupoController_publicar
+      summary: Publícar el registro de un grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}/despublicar:
+    patch:
+      operationId: GrupoController_despublicar
+      summary: Despublícar el registro de un grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /grupos/{idGrupo}/borrar:
+    patch:
+      operationId: GrupoController_borrar
+      summary: Borrar el registro de un grupo
+      parameters:
+        - name: idGrupo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: GrupoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Grupos
+      security:
+        - bearer: []
+  /parametros/{grupo}/listado:
+    get:
+      operationId: ParametroController_listarPorGrupo
+      summary: API para obtener el listado de parámetros por grupo
+      parameters:
+        - name: grupo
+          required: true
+          in: path
+          example: TD
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Parámetros
+      security:
+        - bearer: []
+  /parametros:
+    post:
+      operationId: ParametroController_crear
+      summary: API para crear un nuevo parámetro
+      parameters: []
+      requestBody:
+        required: true
+        description: >-
+          Esta API permite crear un nuevo parámetro utilizando los datos
+          proporcionados en el cuerpo de la solicitud.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearParametroDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Parámetros
+      security:
+        - bearer: []
+  /parametros/{id}:
+    patch:
+      operationId: ParametroController_actualizar
+      summary: API para actualizar un parámetro
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: >-
+          Esta API permite actualizar un parámetro existente utilizando los
+          atributos proporcionados en el cuerpo de la solicitud.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarParametroDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Parámetros
+      security:
+        - bearer: []
+  /parametros/{id}/activacion:
+    patch:
+      operationId: ParametroController_activar
+      summary: API para activar un parámetro
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Parámetros
+      security:
+        - bearer: []
+  /parametros/{id}/inactivacion:
+    patch:
+      operationId: ParametroController_inactivar
+      summary: API para inactivar un parámetro
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Parámetros
+      security:
+        - bearer: []
+  /catalogo-entidades/sincronizar:
+    post:
+      operationId: CatalogoEntidadController_
+      summary: Sincroniza las entidades de Gob.bo
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Catálogo de entidades
+      security:
+        - bearer: []
+  /catalogo-entidades:
+    get:
+      operationId: CatalogoEntidadController_
+      summary: Lista las entidades habilitadas
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Catálogo de entidades
+      security:
+        - bearer: []
+  /catalogo-entidades/habilitar:
+    post:
+      operationId: CatalogoEntidadController_
+      summary: Habilita una o más entidades
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdsCatalogoEntidadDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Catálogo de entidades
+      security:
+        - bearer: []
+  /credenciales:
+    get:
+      operationId: CredencialController_
+      summary: Obtiene la lista de credenciales con filtros
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: estado
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: tipo
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+    post:
+      operationId: CredencialController_
+      summary: Crea una nueva credencial
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearCredencialDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/listar:
+    get:
+      operationId: CredencialController_
+      summary: Obtiene la lista de credenciales
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/{idCredencial}:
+    get:
+      operationId: CredencialController_
+      summary: Obtiene los datos de una credencial
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idCredencial
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+    patch:
+      operationId: CredencialController_actualizar
+      summary: Actualiza una credencial ya existente
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idCredencial
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarCredencialDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/certificado:
+    post:
+      operationId: CredencialController_
+      summary: Crea un nuevo certificado
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearCertificadoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/certificado/{idCredencial}:
+    patch:
+      operationId: CredencialController_actualizarCertificado
+      summary: Actualiza un certificado ya existente
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idCredencial
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarCertificadoDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/{idCredencial}/publicar:
+    patch:
+      operationId: CredencialController_publicar
+      summary: Publica un credencial
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idCredencial
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/{idCredencial}/despublicar:
+    patch:
+      operationId: CredencialController_inactivar
+      summary: Despublicar un credencial
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idCredencial
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /credenciales/{idCredencial}/borrar:
+    patch:
+      operationId: CredencialController_borrar
+      summary: Borra una credencial ya existente de la lista
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idCredencial
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /peticiones:
+    get:
+      operationId: PeticionController_
+      summary: Obtiene la lista de peticiones de una entidad
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: categoria
+          in: query
+          schema:
+            type: array
+        - required: false
+          name: estado
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+    post:
+      operationId: PeticionController_
+      summary: Crea la configuración de una petición
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearPeticionDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /peticiones/{idPeticion}:
+    get:
+      operationId: PeticionController_
+      summary: Obtiene la configuración de una petición
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+    patch:
+      operationId: PeticionController_
+      summary: Actualiza los datos de configuración en una petición
+      parameters:
+        - name: PeticionUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarPeticionDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /peticiones/{idPeticion}/publicar:
+    patch:
+      operationId: PeticionController_
+      summary: Publica una petición
+      parameters:
+        - name: PeticionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /peticiones/{idPeticion}/despublicar:
+    patch:
+      operationId: PeticionController_
+      summary: Despublica una petición
+      parameters:
+        - name: PeticionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /peticiones/{idPeticion}/borrar:
+    patch:
+      operationId: PeticionController_
+      summary: Borra una petición ya existente de la lista
+      parameters:
+        - name: PeticionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /peticiones/ejecutar:
+    post:
+      operationId: PeticionController_
+      summary: Ejecuta la petición de acuerdo a una configuración
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicioDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /peticiones/evaluar:
+    post:
+      operationId: PeticionController_evaluarExpresion
+      summary: Evalua la petición de acuerdo a una configuración
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpresionDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Peticiones
+      security:
+        - bearer: []
+  /entidades:
+    post:
+      operationId: EntidadController_
+      summary: Crea una nueva entidad
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaEntidadDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+    get:
+      operationId: EntidadController_listar
+      summary: Lista las entidades habilitadas
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}:
+    patch:
+      operationId: EntidadController_
+      summary: Actualizar una entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntidadDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+    get:
+      operationId: EntidadController_obtenerEntidad
+      summary: Obtiene la información de la entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+    delete:
+      operationId: EntidadController_borrar
+      summary: Borrar el registro de una entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}/raiz:
+    get:
+      operationId: EntidadController_obtenerEntidadRaiz
+      summary: Obtiene la información de la raíz de la entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}/activar:
+    patch:
+      operationId: EntidadController_activar
+      summary: Activa el registro de una entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}/inactivar:
+    patch:
+      operationId: EntidadController_inactivar
+      summary: Inactiva el registro de una entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/unidad:
+    post:
+      operationId: EntidadController_
+      summary: Crea entidades con configuraciones como LOGO y MARCA DE AGUA
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntidadDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}/unidad:
+    patch:
+      operationId: EntidadController_
+      summary: Actualizar una entidad con logo y marca de agua
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntidadDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}/imagenes:
+    get:
+      operationId: EntidadController_obtenerImagenes
+      summary: Obtiene las imágenes de la entidad
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/listado/entidades:
+    get:
+      operationId: EntidadController_listarEntidad
+      summary: Obtiene las entidades
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /entidades/{idEntidad}/unidades:
+    get:
+      operationId: EntidadController_listarUnidad
+      summary: Obtiene las unidades
+      parameters:
+        - name: idEntidad
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Entidades
+      security:
+        - bearer: []
+  /archivos:
+    get:
+      operationId: ArchivoController_obtenerArchivos
+      summary: Obtiene lista de archivos
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+    post:
+      operationId: ArchivoController_
+      summary: Guardar un archivo
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+  /archivos/{idArchivo}:
+    patch:
+      operationId: ArchivoController_
+      summary: Modificar un archivo
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+    get:
+      operationId: ArchivoController_
+      summary: Obtiene un archivo
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+    delete:
+      operationId: ArchivoController_
+      summary: Borrar el registro de un archivo
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+  /archivos/solicitante/{idArchivo}:
+    get:
+      operationId: ArchivoController_obtenerArchivoSolicitante
+      summary: Obtiene un archivo para el solicitante
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+  /archivos/{idArchivo}/clonar:
+    get:
+      operationId: ArchivoController_
+      summary: Clona un archivo
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Archivos
+      security:
+        - bearer: []
+  /formularios:
+    post:
+      operationId: FormularioController_
+      summary: Crear nuevo formulario
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearFormularioDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+    get:
+      operationId: FormularioController_
+      summary: Obtiene una lista con filtros de formularios
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: estado
+          in: query
+          schema:
+            type: array
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/listar:
+    get:
+      operationId: FormularioController_
+      summary: Obtiene una lista simple de formularios
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}:
+    get:
+      operationId: FormularioController_
+      summary: Obtener formulario por id
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+    patch:
+      operationId: FormularioController_
+      summary: Actualizar formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormularioDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+    delete:
+      operationId: FormularioController_
+      summary: Eliminar formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/cuerpo:
+    patch:
+      operationId: FormularioController_
+      summary: Actualizar el cuerpo del formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormularioEstructuraDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/publicar:
+    patch:
+      operationId: FormularioController_
+      summary: Publíca el registro de una entidad
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicarFormularioDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/despublicar:
+    patch:
+      operationId: FormularioController_
+      summary: Despublicar el registro de una entidad
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{codigoFormulario}/ultima-version:
+    get:
+      operationId: FormularioController_obtenerUltimaVersion
+      summary: Obtiene la última versión de formulario en base al código
+      parameters:
+        - example: FORM610
+          name: codigoFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/clonar:
+    post:
+      operationId: FormularioController_
+      summary: Clonar formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/crear-objeto:
+    post:
+      operationId: FormularioController_
+      summary: Crear objeto
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjetoDtoDB'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/objetos/listar:
+    get:
+      operationId: FormularioController_
+      summary: Lista los objetos pertenecientes a una entidad
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/objeto/{idObjeto}/inactivar:
+    patch:
+      operationId: FormularioController_
+      summary: Inactiva el objeto de una entidad
+      parameters:
+        - example: c8666aa9-99df-40f7-9207-237c182c9010
+          name: idObjeto
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/campos/listar:
+    get:
+      operationId: FormularioController_
+      summary: Lista los campos definidos para una entidad
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/versiones:
+    get:
+      operationId: FormularioController_
+      summary: Devuelve las versiones de un formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/obtener/lista-iconos/google:
+    get:
+      operationId: FormularioController_obtenerListaIconos
+      summary: Lista paginada de iconos disponibles
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/vista-pdf:
+    patch:
+      operationId: FormularioController_
+      summary: Obtener vista previa de certificado dado un cuerpo
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+    get:
+      operationId: FormularioController_
+      summary: Obtener vista previa de certificado por id
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /formularios/{idFormulario}/validar:
+    patch:
+      operationId: FormularioController_validarFormulario
+      summary: Validar el formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFormulario
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Formularios
+      security:
+        - bearer: []
+  /form-peticiones/{id}/opciones:
+    post:
+      operationId: FormPeticionController_listar
+      summary: Obtiene opciones dinámicas de servicios externos para el formulario
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeticionOpcionesDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Formulario peticiones
+      security:
+        - bearer: []
+  /form-peticiones/{id}/ejecutar:
+    post:
+      operationId: FormPeticionController_ejecutarAccion
+      summary: 'Ejecuta acciones dinámicas del formulario: contrastación y llenado'
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeticionAccionDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Formulario peticiones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramite}:
+    post:
+      operationId: TramiteCertificacionController_crear
+      summary: Crea un nuevo trámite certificación
+      parameters:
+        - name: tipo
+          required: true
+          in: query
+          example: test
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: test
+          name: tipo
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/paso-actual:
+    get:
+      operationId: TramiteCertificacionController_obtenerTramitePasoActual
+      summary: Obtiene paso actual del trámite
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/paso-detalle/{idTramitePaso}:
+    get:
+      operationId: TramiteCertificacionController_obtenerDetalleTramitePaso
+      summary: Obtiene el detalle de un tramite paso
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: IdsTramitePasoYTramiCertificacion
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/listar/{idTramite}:
+    get:
+      operationId: TramiteCertificacionController_listar
+      summary: Lista los trámites-certificaciones de un trámite
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/eliminar:
+    patch:
+      operationId: TramiteCertificacionController_actualizar
+      summary: Actualiza el estado de un trámite-certificación
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/guardar-detalle:
+    post:
+      operationId: TramiteCertificacionController_guardarFormularioValidado
+      summary: Guarda el detalle del formulario validado
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramiteCertificacion
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardarFormularioDetalleDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/ejecutar-accion:
+    post:
+      operationId: TramiteCertificacionController_ejecutarAccion
+      summary: Ejecuta la accion para el formulario
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramiteCertificacion
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EjecutarAccionDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/aprobar:
+    post:
+      operationId: TramiteCertificacionController_aprobarFormulario
+      summary: Aprobar el formulario
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramiteCertificacion
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/guardar-temporal:
+    post:
+      operationId: TramiteCertificacionController_guardarDetalleFormularioTemporal
+      summary: Guarda el detalle de un formulario temporalmente
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramiteCertificacion
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardarFormularioDetalleDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/mis-tramites/solicitante:
+    get:
+      operationId: TramiteCertificacionController_ListarTramitesSolicitante
+      summary: Lista los trámite de solicitante
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: Agetic-dss23
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Agetic-dss23
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/tramites/pendientes:
+    get:
+      operationId: TramiteCertificacionController_ListarTramitesPendientesDeUnUsuario
+      summary: Lista los trámites pendientes de un usuario
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: Agetic-dss23
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Agetic-dss23
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/tramites/solicitudes:
+    get:
+      operationId: TramiteCertificacionController_ListarTramitesDerivadosAGruposDeUnUsuario
+      summary: Lista las solicitudes de un usuario
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: Agetic-dss23
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Agetic-dss23
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/tramites/concluidos:
+    get:
+      operationId: TramiteCertificacionController_ListarTramitesConcluidosDeUnUsuario
+      summary: Lista los trámites concluidos de un usuario
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: Agetic-dss23
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Agetic-dss23
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/tramites/rechazados:
+    get:
+      operationId: TramiteCertificacionController_listarTramitesRechazadosDeUnUsuario
+      summary: Lista los trámites rechazados de un usuario
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: Agetic-dss23
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Agetic-dss23
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/reclamar-paso:
+    patch:
+      operationId: TramiteCertificacionController_ReclamarPasoTramitePaso
+      summary: Reclama el tŕamite paso para su atención
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/reasignar:
+    patch:
+      operationId: TramiteCertificacionController_reasignarTramitePasoOperador
+      summary: Reasigna el trámite paso a un operador
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasignarTramitePasoOperadorDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/obtener-recorrido/{idTramiteCertificacion}:
+    get:
+      operationId: TramiteCertificacionController_optenerRecorridoDeUnTramite
+      summary: Obtiene el recorrido de un trámite paso
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/continuar-pago-exitoso:
+    patch:
+      operationId: TramiteCertificacionController_continuarPagoExitoso
+      summary: Continua con el pago de un trámite
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/pagar:
+    post:
+      operationId: TramiteCertificacionController_pagarTramite
+      summary: Realiza la acción de pago de un tramite
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/estado-pago:
+    get:
+      operationId: TramiteCertificacionController_obtenerEstadoPago
+      summary: Obtiene el estado actual del pago
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/verificar-estado-pago:
+    get:
+      operationId: TramiteCertificacionController_verificarEstadoPago
+      summary: Verifica el estado actual del pago
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/bitacoras:
+    get:
+      operationId: TramiteCertificacionController_obtenerBitacoras
+      summary: Lista las bitacoras segun idTramiteCertificacion
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/ver-certificados-pdf:
+    get:
+      operationId: TramiteCertificacionController_ObteneraArchivosCertificado
+      summary: >-
+        Lista los archvos de tipo certificado que se hallan generado en el
+        transcurso del tramite
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/pasos-formulario:
+    get:
+      operationId: TramiteCertificacionController_obtenerFormulariosPasos
+      summary: Lista de pasos de tipo formulario del trámite certificación
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/reintentar/paso:
+    post:
+      operationId: TramiteCertificacionController_ReintentarPaso
+      summary: Reintenta el paso de un tramiteCertificacion
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TramitePasoUuidDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/tramites/fallidos:
+    get:
+      operationId: TramiteCertificacionController_listarTramitesFallidos
+      summary: Lista los trámites fallidos
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: Juan Perez
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: AGETIC-WF23S
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramitePaso
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/formulario-pdf:
+    get:
+      operationId: TramiteCertificacionController_obtenerDocumentosFirmar
+      summary: Obtiene documento pdf del paso tramite
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/firmar:
+    patch:
+      operationId: TramiteCertificacionController_firmarFormulario
+      summary: Firmar el formulario
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramiteCertificacion
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/mis-tramites/bandejas:
+    get:
+      operationId: TramiteCertificacionController_ListarTramitesBandejasSolicitante
+      summary: Lista los tramites de las bandejas del solicitante
+      parameters:
+        - name: rolUsuario
+          required: true
+          in: query
+          example: SOLICITANTE
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: nroTramite
+          required: true
+          in: query
+          example: '00012343'
+          schema:
+            type: string
+        - example: SOLICITANTE
+          name: rolUsuario
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: '00012343'
+          name: nroTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/observaciones:
+    get:
+      operationId: TramiteCertificacionController_obtenerObservacionesDelTramite
+      summary: Obtiene observaciones de un tramite Certificacion
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/info:
+    get:
+      operationId: TramiteCertificacionController_obtenerInformacionTramiteCertificacion
+      summary: Obtiene información del tramite certificación
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/seguimiento:
+    get:
+      operationId: TramiteCertificacionController_obtenerTramiteCertificacionSeguimiento
+      summary: Obtiene los trámites de los solicitantes para hacer seguimiento
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: operador
+          required: true
+          in: query
+          example: Pepito Lopez
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: Juan Perez
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: agetic-we345
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Pepito Lopez
+          name: operador
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Juan Perez
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: agetic-we345
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/formularios:
+    get:
+      operationId: TramiteCertificacionController_obtenerArchivosFormularioPDF
+      summary: >-
+        Lista los archivos de tipo formulario que se hallan generado en el
+        transcurso del tramite
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/liberar-ultimo-paso:
+    patch:
+      operationId: TramiteCertificacionController_liberarPasoTramite
+      summary: Libera un paso a un grupo
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/derivar-siguiente-paso:
+    patch:
+      operationId: TramiteCertificacionController_derivarASiguientePaso
+      summary: Salta de un paso erroneo a uno de sus nodos destino
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DerivarASiguientePasoDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/forzar-paso/{idTramitePaso}:
+    patch:
+      operationId: TramiteCertificacionController_ForzarPaso
+      summary: Salta de un paso erroneo a uno de sus nodos destino
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: PaginacionQueryDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForzarPasoDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /tramites-certificaciones/{idTramiteCertificacion}/ejecutar:
+    post:
+      operationId: TramiteCertificacionController_ejecutarPendiente
+      summary: Reanuda un pendiente
+      parameters:
+        - name: idTramiteCertificacion
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteCertificacionUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámites Certificaciones
+      security:
+        - bearer: []
+  /catalogo-tramites/sincronizarTramitesCategorias:
+    post:
+      operationId: CatalogoTramiteController_
+      summary: Sincroniza los trámites y categorías de Gob.bo
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Catálogo de Trámite
+      security:
+        - bearer: []
+  /catalogo-tramites/sincronizar:
+    post:
+      operationId: CatalogoTramiteController_
+      summary: Sincroniza los trámites de Gob.bo
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Catálogo de Trámite
+      security:
+        - bearer: []
+  /catalogo-tramites:
+    get:
+      operationId: CatalogoTramiteController_
+      summary: Lista los trámites sincronizados
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Catálogo de Trámite
+      security:
+        - bearer: []
+  /catalogo-tramites/habilitar:
+    post:
+      operationId: CatalogoTramiteController_
+      summary: Habilita una o mas trámites
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabilitarTramiteDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Catálogo de Trámite
+      security:
+        - bearer: []
+  /tramites:
+    post:
+      operationId: TramiteController_
+      summary: Crea un nuevo trámite
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearTramiteDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+    get:
+      operationId: TramiteController_
+      summary: Lista los trámites habilitados
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}/homologar:
+    patch:
+      operationId: TramiteController_
+      summary: Homologa un trámite tramite creado en la plataforma a uno de GobBo
+      parameters:
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HomologarTramiteDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/listar:
+    get:
+      operationId: TramiteController_
+      summary: Lista los trámites habilitados
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}:
+    get:
+      operationId: TramiteController_
+      summary: Obtiene el registro de un tramite
+      parameters:
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+    patch:
+      operationId: TramiteController_
+      summary: Actualiza los datos de un trámite
+      parameters:
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TramiteDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}/publicar:
+    patch:
+      operationId: TramiteController_
+      summary: Publica un tramite
+      parameters:
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}/despublicar:
+    patch:
+      operationId: TramiteController_
+      summary: Despublica un trámite
+      parameters:
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}/borrar:
+    patch:
+      operationId: TramiteController_
+      summary: Elimina un tramite de la lista
+      parameters:
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/disponibles/plataforma:
+    get:
+      operationId: TramiteController_listarTramitesDisponiblesEnPlataforma
+      summary: Optiene los tramites disponibles en la plataforma
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}/configurar:
+    patch:
+      operationId: TramiteController_configurar
+      summary: Configura el trámite
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BodyConfigurarTramiteDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/listado/tramites/{idEntidad}:
+    get:
+      operationId: TramiteController_listadoSimple
+      summary: Lista los trámites habilitados de acuerdo al idEntidad enviado
+      parameters:
+        - name: idEntidad
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteEntidadDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /tramites/{idTramite}/flujos:
+    get:
+      operationId: TramiteController_obtenerFlujoPublicado
+      summary: Obtiene los flujos publicados de un trámite
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Trámite
+      security:
+        - bearer: []
+  /publico/tramites/busqueda:
+    get:
+      operationId: TramitePublicoController_buscarTramite
+      summary: Buscar tramite
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Público
+  /publico/tramites/destacados:
+    get:
+      operationId: TramitePublicoController_obtenerDestacados
+      summary: Obtiene tramites destacados
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Público
+  /publico/tramites/habilitados:
+    get:
+      operationId: TramitePublicoController_obtenerHabilitados
+      summary: Obtiene tramites habilitados y/o por entidad
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Público
+  /publico/entidades/certificadoras:
+    get:
+      operationId: TramitePublicoController_obtenerCertificadoras
+      summary: Obtiene entidades certificadoras
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Público
+  /publico/estadisticas:
+    get:
+      operationId: TramitePublicoController_obtenerEstadisticas
+      summary: Obtiene estadisticas generales
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Público
+  /tramite-pasos/{idTramitePaso}/estado-custom:
+    patch:
+      operationId: TramitePasoController_listarTramitesDisponiblesEnPlataforma
+      summary: Actualiza un trámite paso
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramitePasoUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarEstadoCustomDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/tramite/respaldo:
+    post:
+      operationId: TramitePasoController_
+      summary: Guardar un archivo respaldo del trámite
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TramiteArchivoRespaldoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/{idTramitePaso}/adjuntos:
+    patch:
+      operationId: TramitePasoController_guardarAdjuntosDeUnPasoTramite
+      summary: Guardar Archivos Adjuntos de Un Paso deUn tramite
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramitePasoUuidDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        description: 'multipart/form-data'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+    get:
+      operationId: TramitePasoController_obtenerArchivosPaso
+      summary: Obtiene un archivo del paso tramite
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idArchivo
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idArchivo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/{idTramitePaso}/pdf:
+    get:
+      operationId: TramitePasoController_obtenerDocumentoPaso
+      summary: Genera el documento pdf de un paso de tipo formulario/certificado
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramitePaso
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/obtener-pasos-info/{idTramitePaso}:
+    get:
+      operationId: TramitePasoController_obtenerInfoDePasos
+      summary: obtiene pasos de un tipo de nodo especifico
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramitePaso
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/{idTramitePaso}/obtener-paso-pdf:
+    get:
+      operationId: TramitePasoController_obtenerFormDetallePDFPorIdTramitePaso
+      summary: obtiene pasos de un tipo de nodo especifico
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramitePaso
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/{idTramitePaso}/obtener-info-pago:
+    get:
+      operationId: TramitePasoController_obtenerInformacionPagoPaso
+      summary: obtiene Informacón de Pago
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramitePaso
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/{idTramitePaso}/detalle-liquidacion:
+    get:
+      operationId: TramitePasoController_obtenerProductos
+      summary: Obtiene el detalle de liquidación
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idTramitePaso
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /tramite-pasos/{idTramitePaso}/certificado-pdf:
+    get:
+      operationId: TramitePasoController_obtenerCertificadoPdf
+      parameters:
+        - name: idTramitePaso
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Tramite Paso
+      security:
+        - bearer: []
+  /catalogo-categorias/sincronizar:
+    get:
+      operationId: CatalogoCategoriaController_sincronizarCategorias
+      summary: Sincroniza el catálogo categorías de Gob.bo
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Catálogo de Categorías
+  /notificacion:
+    post:
+      operationId: TramiteNotificacionController_notificacion
+      summary: Recibe la notificación del servicio asincróno
+      parameters: []
+      requestBody:
+        required: true
+        description: El cuerpo en el formato esperado
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Notificacion
+  /flujos:
+    get:
+      operationId: FlujoController_
+      summary: Listar todos los flujos
+      parameters:
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: estado
+          in: query
+          schema:
+            type: array
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+    post:
+      operationId: FlujoController_
+      summary: Crea un nuevo flujo
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearFlujoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}:
+    get:
+      operationId: FlujoController_
+      summary: Devuelve los campos de un flujo
+      parameters:
+        - name: FlujoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+    patch:
+      operationId: FlujoController_
+      summary: Actualiza un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarFlujoDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/versiones:
+    get:
+      operationId: FlujoController_
+      summary: Devuelve las versiones de un flujo
+      parameters:
+        - name: FlujoUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/clonar:
+    post:
+      operationId: FlujoController_
+      summary: Clona un flujo
+      parameters:
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idFlujo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idTramite}/ultima-version:
+    get:
+      operationId: FlujoController_obtenerUltimaVersion
+      summary: Obtiene la ultima version de flujo para un trámite
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/publicar:
+    patch:
+      operationId: FlujoController_
+      summary: Publica un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFlujo
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicarFlujoDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/validar:
+    patch:
+      operationId: FlujoController_validar
+      summary: Validar un flujo
+      parameters:
+        - name: idFlujo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFlujo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/despublicar:
+    patch:
+      operationId: FlujoController_
+      summary: Despublica un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFlujo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/borrar:
+    patch:
+      operationId: FlujoController_
+      summary: Borra un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFlujo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/guardar:
+    patch:
+      operationId: FlujoController_
+      summary: Guarda un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idFlujo
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardarPosicionesFlujo'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/nodos/{idNodo}:
+    get:
+      operationId: FlujoController_
+      summary: Obtener nodos de un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idNodo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/campos/{idNodo}:
+    get:
+      operationId: FlujoController_
+      summary: Obtener campos origenes al nodo de un flujo
+      parameters:
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idNodo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/campos:
+    post:
+      operationId: FlujoController_obtenerCamposFormulario
+      summary: Obtener campos de un formulario
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFormulario}/campos:
+    get:
+      operationId: FlujoController_
+      summary: Obtiene los campos destinos de un formualario por su IdFormulario
+      parameters:
+        - name: FormularioUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idNodo}/anteriores:
+    get:
+      operationId: FlujoController_
+      summary: Obtiene los campos de un formualario por su IdFormulario
+      parameters:
+        - name: ParamUuidNodoDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idNodo}/siguientes:
+    get:
+      operationId: FlujoController_
+      summary: Obtiene los campos de un formualario por su IdFormulario
+      parameters:
+        - name: ParamUuidNodoDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/nodos/{idNodo}/conexion-valida:
+    get:
+      operationId: FlujoController_
+      summary: Verifica si las conexiones de un nodo son correctas
+      parameters:
+        - name: ParamUuidNodoDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/tramite/{idTramite}:
+    get:
+      operationId: FlujoController_listadoFlujos
+      summary: Obtener los flujos de un determinado tramite
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: TramiteUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/{idFlujo}/exportar:
+    post:
+      operationId: FlujoController_exportar
+      summary: Exporta la configuración de un flujo completo
+      parameters:
+        - name: idFlujo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: ParamUuidFlujoDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportarFlujoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /flujos/importar:
+    post:
+      operationId: FlujoController_importar
+      summary: Importa la configuración de un flujo completo
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportarFlujoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Flujos
+      security:
+        - bearer: []
+  /nodos/{idFlujo}:
+    get:
+      operationId: NodoController_listar
+      summary: Listar todos los nodos y conexiones de un flujo
+      parameters:
+        - name: idFlujo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: ParamUuidFlujoDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Nodos
+      security:
+        - bearer: []
+    post:
+      operationId: NodoController_crear
+      summary: Crear un nuevo nodo
+      parameters:
+        - name: idFlujo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: ParamUuidFlujoDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearNodoDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - Nodos
+      security:
+        - bearer: []
+  /nodos/{idNodo}/configuracion:
+    get:
+      operationId: NodoController_obtenerNodo
+      summary: Obtiene la configuracion del nodo
+      parameters:
+        - name: idNodo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          name: idNodo
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Nodos
+      security:
+        - bearer: []
+  /nodos/{id}/inactivacion:
+    patch:
+      operationId: NodoController_inactivar
+      summary: Inactivar un nodo
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Nodos
+      security:
+        - bearer: []
+  /nodos/{idNodo}:
+    patch:
+      operationId: NodoController_actualizar
+      summary: Actualiza la configuracion del nodo
+      parameters:
+        - name: idNodo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: ParamUuidNodoDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        description: >-
+          El objeto puede ser de diferentes tipos de acuerdo al tipo de nodo a
+          actualizar
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/ActualizarNodoInicioDto'
+                - $ref: '#/components/schemas/ActualizarNodoFinDto'
+                - $ref: '#/components/schemas/ActualizarNodoFormularioDto'
+                - $ref: '#/components/schemas/ActualizarNodoCertificadoDto'
+                - $ref: '#/components/schemas/ActualizarNodoIopDto'
+                - $ref: '#/components/schemas/ActualizarNodoCondicionDto'
+                - $ref: '#/components/schemas/ActualizarNodoPpeDto'
+                - $ref: '#/components/schemas/ActualizarNodoTareaDto'
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Nodos
+      security:
+        - bearer: []
+  /conexiones/{idNodo}:
+    post:
+      operationId: ConexionController_crear
+      summary: Crear una nueva conexion
+      parameters:
+        - name: idNodo
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: ParamUuidNodoDto
+          required: true
+          in: path
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearConexionDto'
+      responses:
+        '201':
+          description: ''
+      tags:
+        - conexiones
+      security:
+        - bearer: []
+  /conexiones/{id}/inactivacion:
+    patch:
+      operationId: ConexionController_inactivar
+      summary: Inactiva una conexion
+      parameters:
+        - name: id
+          required: true
+          in: path
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          schema:
+            type: string
+        - name: ParamUuidDto
+          required: true
+          in: path
+          schema: {}
+      responses:
+        '200':
+          description: ''
+      tags:
+        - conexiones
+      security:
+        - bearer: []
+  /dashboard/listar:
+    get:
+      operationId: DashboardController_listar
+      summary: Listar componentes del dashboard
+      parameters:
+        - name: limite
+          required: false
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - name: pagina
+          required: false
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - name: filtro
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: ordenRaw
+          required: false
+          in: query
+          schema:
+            type: string
+        - name: desdeHasta
+          required: true
+          in: query
+          example: 12-11-2024 12-12-2024
+          schema:
+            type: string
+        - name: idEntidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: idUnidad
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: solicitante
+          required: true
+          in: query
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          schema:
+            type: string
+        - name: codigoTramite
+          required: true
+          in: query
+          example: Agetic-dss23
+          schema:
+            type: string
+        - required: false
+          name: limite
+          in: query
+          schema:
+            minimum: 5
+            maximum: 100
+            default: 5
+            type: number
+        - required: false
+          name: pagina
+          in: query
+          schema:
+            minimum: 1
+            default: 1
+            type: number
+        - required: false
+          name: filtro
+          in: query
+          schema:
+            type: string
+        - required: false
+          name: ordenRaw
+          in: query
+          schema:
+            type: string
+        - example: 12-11-2024 12-12-2024
+          name: desdeHasta
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idEntidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: idUnidad
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+          name: solicitante
+          in: query
+          required: true
+          schema:
+            type: string
+        - example: Agetic-dss23
+          name: codigoTramite
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Dashboard
+      security:
+        - bearer: []
+  /dashboard/entidad:
+    get:
+      operationId: DashboardController_listarParaAdminEntidad
+      summary: >-
+        Listar información del dashboard para el administrador de unidad y
+        administrador de entidad
+      parameters:
+        - name: fecha
+          required: true
+          in: query
+          schema:
+            format: date
+            type: string
+        - name: fecha
+          in: query
+          required: true
+          schema:
+            format: date
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Dashboard
+      security:
+        - bearer: []
+  /dashboard/operador:
+    get:
+      operationId: DashboardController_obtenerDatosOperador
+      summary: Lista información del dashboard para el operador
+      parameters:
+        - name: fecha
+          required: true
+          in: query
+          schema:
+            format: date
+            type: string
+        - name: fecha
+          in: query
+          required: true
+          schema:
+            format: date
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Dashboard
+      security:
+        - bearer: []
+  /dashboard/supervisor:
+    get:
+      operationId: DashboardController_obtenerDatosSupervisor
+      summary: Lista información del dashboard para el supervisor
+      parameters:
+        - name: fecha
+          required: true
+          in: query
+          schema:
+            format: date
+            type: string
+        - name: fecha
+          in: query
+          required: true
+          schema:
+            format: date
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - Dashboard
+      security:
+        - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    NotificacionDto:
+      type: object
+      properties:
+        finalizado:
+          type: boolean
+        fuente:
+          type: string
+        estado:
+          type: string
+        codigoSeguimiento:
+          type: string
+        fecha:
+          type: string
+        mensaje:
+          type: string
+        detalle:
+          type: object
+      required:
+        - finalizado
+        - fuente
+        - estado
+        - codigoSeguimiento
+        - fecha
+        - mensaje
+        - detalle
+    NotificacionMultipleDto:
+      type: object
+      properties:
+        aceptado:
+          type: string
+        verificado:
+          type: string
+        uuidSolicitud:
+          type: string
+        nroDocumento:
+          type: string
+        fechaHoraSolicitud:
+          type: string
+        documentos:
+          type: array
+          items:
+            type: string
+      required:
+        - aceptado
+        - verificado
+        - uuidSolicitud
+        - nroDocumento
+        - fechaHoraSolicitud
+        - documentos
+    CambioRolDto:
+      type: object
+      properties:
+        idRol:
+          type: string
+          example: '1'
+      required:
+        - idRol
+    TokenDto:
+      type: object
+      properties:
+        token:
+          type: string
+          example: ''
+      required:
+        - token
+    CrearUsuarioPlataformaDto:
+      type: object
+      properties:
+        correoElectronico:
+          type: string
+          example: 123456@mail.com
+        iop:
+          type: string
+          example: cd65110f-7b35-496d-8196-3cc0ba66da3c
+        roles:
+          example:
+            - cd65110f-7b35-496d-8196-3cc0ba66da3c
+          type: array
+          items:
+            type: string
+        idEntidad:
+          type: string
+          example:
+            - cd65110f-7b35-496d-8196-3cc0ba66da3c
+        idsGrupos:
+          example:
+            - cd65110f-7b35-496d-8196-3cc0ba66da3c
+          type: array
+          items:
+            type: string
+      required:
+        - correoElectronico
+        - iop
+        - roles
+        - idEntidad
+        - idsGrupos
+    PersonaDto:
+      type: object
+      properties:
+        nroDocumento:
+          type: string
+          example: CI
+        tipoDocumento:
+          type: string
+        nombres:
+          type: string
+          example: MARIELA
+        primerApellido:
+          type: string
+          example: ALCAZAR
+        segundoApellido:
+          type: string
+          example: ALMARAZ
+        fechaNacimiento:
+          type: object
+          example: '2002-05-04'
+        telefono:
+          type: object
+          example: '9941220'
+        genero:
+          type: string
+          example: M
+        uuidCiudadano:
+          type: object
+          example: '32f26897-cd66-4d1e-9feb-b785994f6a86 '
+      required:
+        - nroDocumento
+        - tipoDocumento
+        - nombres
+        - primerApellido
+        - segundoApellido
+        - fechaNacimiento
+        - telefono
+        - genero
+        - uuidCiudadano
+    ActualizarUsuarioRolDto:
+      type: object
+      properties:
+        correoElectronico:
+          type: string
+          example: agepic@mail.com
+        persona:
+          allOf:
+            - $ref: '#/components/schemas/PersonaDto'
+        roles:
+          example:
+            - eafd615f-b493-40d4-8b25-682010aa6495
+          type: array
+          items:
+            type: string
+        idEntidad:
+          type: string
+          example: cd65110f-7b35-496d-8196-3cc0ba66da3c
+        idsGrupos:
+          example:
+            - cd65110f-7b35-496d-8196-3cc0ba66da3c
+          type: array
+          items:
+            type: string
+      required:
+        - correoElectronico
+        - persona
+        - roles
+        - idEntidad
+        - idsGrupos
+    CrearGrupoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        idUsuarios:
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          type: array
+          items:
+            type: string
+      required:
+        - nombre
+        - descripcion
+        - idUsuarios
+    idUsuariosDto:
+      type: object
+      properties:
+        idUsuarios:
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          type: array
+          items:
+            type: string
+      required:
+        - idUsuarios
+    ActualizarGrupoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        idUsuarios:
+          example: a9d1a5cc-4590-5c67-a0b2-a4b37b862802
+          type: array
+          items:
+            type: string
+    CrearParametroDto:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: TD-CI
+        nombre:
+          type: string
+          example: Cédula de identidad
+        grupo:
+          type: string
+          example: CD
+        descripcion:
+          type: string
+          example: Cédula de identidad
+        estado:
+          type: string
+          example: ACTIVO
+      required:
+        - codigo
+        - nombre
+        - grupo
+        - descripcion
+        - estado
+    ActualizarParametroDto:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: TD-CI
+        nombre:
+          type: string
+          example: Cédula de identidad
+        grupo:
+          type: string
+          example: CD
+        descripcion:
+          type: string
+          example: Cédula de identidad
+        estado:
+          type: string
+          example: ACTIVO
+      required:
+        - codigo
+        - nombre
+        - grupo
+        - descripcion
+        - estado
+    IdsCatalogoEntidadDto:
+      type: object
+      properties:
+        ids:
+          example:
+            - ef72d31b-68fd-4a27-a969-30a9fa580120
+          type: array
+          items:
+            type: string
+      required:
+        - ids
+    CrearCertificadoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        contrasena:
+          type: string
+          example: S1EECLQE1A
+      required:
+        - nombre
+        - descripcion
+        - contrasena
+    CrearCredencialDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        credencial:
+          type: string
+          example: S1EECLQE1A
+      required:
+        - nombre
+        - descripcion
+        - credencial
+    ActualizarCertificadoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        contrasena:
+          type: string
+          example: S1EECLQE1A
+    ActualizarCredencialDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        credencial:
+          type: string
+          example: S1EECLQE1A
+    CrearPeticionDto:
+      type: object
+      properties:
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        tipo:
+          type: string
+        categoria:
+          type: string
+        urlBase:
+          type: string
+        urlRecurso:
+          type: string
+        urlEstado:
+          type: string
+        metodo:
+          type: string
+          example: GET
+        encabezados:
+          type: array
+          items:
+            type: string
+        parametros:
+          type: object
+        parametrosRuta:
+          type: object
+        body:
+          type: object
+        respuesta:
+          type: object
+        configuracion:
+          type: object
+        respuestaPeticion:
+          type: object
+      required:
+        - titulo
+        - descripcion
+        - tipo
+        - categoria
+        - urlBase
+        - urlRecurso
+        - urlEstado
+        - metodo
+        - encabezados
+        - parametros
+        - parametrosRuta
+        - body
+        - respuesta
+        - configuracion
+        - respuestaPeticion
+    ActualizarPeticionDto:
+      type: object
+      properties:
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        tipo:
+          type: string
+        categoria:
+          type: string
+        urlBase:
+          type: string
+        urlRecurso:
+          type: string
+        urlEstado:
+          type: string
+        metodo:
+          type: string
+          example: GET
+        encabezados:
+          type: array
+          items:
+            type: string
+        parametros:
+          type: object
+        parametrosRuta:
+          type: object
+        body:
+          type: object
+        respuesta:
+          type: object
+        configuracion:
+          type: object
+        respuestaPeticion:
+          type: object
+    ServicioDto:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: SEGIP
+        metodo:
+          type: string
+          example: GET
+        url:
+          type: string
+        encabezados:
+          type: array
+          items:
+            type: string
+        parametros:
+          type: object
+        parametrosRuta:
+          type: object
+        body:
+          type: object
+      required:
+        - codigo
+        - metodo
+        - url
+        - encabezados
+        - parametros
+        - parametrosRuta
+        - body
+    ExpresionDto:
+      type: object
+      properties:
+        expresion:
+          type: string
+        contexto:
+          type: object
+      required:
+        - expresion
+        - contexto
+    NuevaEntidadDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: >-
+            AGENCIA DE GOBIERNO ELECTRÓNICO Y TECNOLOGIAS DE INFORMACION Y
+            COMUNICACION
+        sigla:
+          type: string
+          example: AGETIC
+        idEntidad:
+          type: string
+          example: d05a6547-e8d1-441a-ae9d-d3dc959d14c8
+      required:
+        - nombre
+        - sigla
+        - idEntidad
+    EntidadDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: >-
+            AGENCIA DE GOBIERNO ELECTRÓNICO Y TECNOLOGIAS DE INFORMACION Y
+            COMUNICACION
+        sigla:
+          type: string
+          example: AGETIC
+        logo:
+          type: string
+          example: archivos/AGETIC.png
+        idEntidadGobBo:
+          type: number
+          example: '123'
+        estado:
+          type: string
+          example: ACTIVO
+      required:
+        - nombre
+        - sigla
+        - logo
+        - idEntidadGobBo
+        - estado
+    FormularioEstructuraDto:
+      type: object
+      properties: {}
+    CrearFormularioDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          description: >-
+            Nombre que solo puede contener letras, números, espacios, guiones,
+            paréntesis, puntos y barras.
+          minLength: 5
+          maxLength: 255
+        descripcion:
+          type: string
+          description: >-
+            Descripción que solo puede contener letras, números, espacios,
+            guiones, paréntesis, puntos y barras.
+          minLength: 10
+          maxLength: 255
+        codigoFormulario:
+          type: string
+        tipo:
+          type: string
+        cuerpo:
+          $ref: '#/components/schemas/FormularioEstructuraDto'
+        cite:
+          type: string
+      required:
+        - nombre
+        - descripcion
+        - codigoFormulario
+        - tipo
+        - cuerpo
+        - cite
+    FormularioDto:
+      type: object
+      properties:
+        hash:
+          type: string
+        nombre:
+          type: string
+          description: >-
+            Nombre que solo puede contener letras, números, espacios, guiones,
+            paréntesis, puntos y barras.
+          minLength: 5
+          maxLength: 255
+        descripcion:
+          type: string
+          description: >-
+            Descripción que solo puede contener letras, números, espacios,
+            guiones, paréntesis, puntos y barras.
+          minLength: 5
+          maxLength: 255
+        codigoFormulario:
+          type: string
+        tipo:
+          type: string
+        codigo:
+          type: string
+        estado:
+          type: string
+        cite:
+          type: string
+      required:
+        - hash
+        - nombre
+        - descripcion
+        - codigoFormulario
+        - tipo
+        - codigo
+        - estado
+        - cite
+    PublicarFormularioDto:
+      type: object
+      properties:
+        tipoVersion:
+          type: string
+          example: MAYOR
+          enum:
+            - MAYOR
+            - MENOR
+      required:
+        - tipoVersion
+    ObjetoDtoDB:
+      type: object
+      properties:
+        nombre:
+          type: string
+        json:
+          type: object
+        descripcion:
+          type: string
+        idEntidad:
+          type: string
+        estado:
+          type: string
+        tipoComponente:
+          type: string
+        grupos:
+          type: array
+          items:
+            type: string
+      required:
+        - nombre
+        - json
+        - descripcion
+        - idEntidad
+        - estado
+        - tipoComponente
+        - grupos
+    PeticionOpcionesDto:
+      type: object
+      properties:
+        parametros:
+          type: object
+        parametrosRuta:
+          type: object
+      required:
+        - parametros
+        - parametrosRuta
+    PeticionAccionDto:
+      type: object
+      properties:
+        parametros:
+          type: object
+        parametrosRuta:
+          type: object
+        body:
+          type: object
+      required:
+        - parametros
+        - parametrosRuta
+        - body
+    GuardarFormularioDetalleDto:
+      type: object
+      properties: {}
+    EjecutarAccionDto:
+      type: object
+      properties: {}
+    ReasignarTramitePasoOperadorDto:
+      type: object
+      properties: {}
+    TramitePasoUuidDto:
+      type: object
+      properties:
+        idTramitePaso:
+          type: string
+          example: 82396d2b-0279-4be1-8062-3bd5a0036c31
+      required:
+        - idTramitePaso
+    DerivarASiguientePasoDto:
+      type: object
+      properties: {}
+    ForzarPasoDto:
+      type: object
+      properties: {}
+    HabilitarTramiteDto:
+      type: object
+      properties:
+        idsTramites:
+          example:
+            - ef72d31b-68fd-4a27-a969-30a9fa580120
+          type: array
+          items:
+            type: string
+      required:
+        - idsTramites
+    CrearTramiteDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: TRAMITE
+        descripcion:
+          type: string
+          example: Descripción trámite
+        sigla:
+          type: string
+          example: TC-I
+      required:
+        - nombre
+        - descripcion
+        - sigla
+    HomologarTramiteDto:
+      type: object
+      properties:
+        modificar:
+          type: boolean
+          example: TRAMITE
+        idCatalogoTramite:
+          type: string
+          example: d34d1878-62fc-4f57-bd73-fde39d17656d
+      required:
+        - modificar
+        - idCatalogoTramite
+    TramiteDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: TRAMITE
+        descripcion:
+          type: string
+          example: Descripción trámite
+        sigla:
+          type: string
+          example: TC-I
+        idCatalogoTramite:
+          type: string
+          example: 0462bd6b-b6bd-452d-8979-3b757b08477b
+      required:
+        - nombre
+        - descripcion
+        - sigla
+        - idCatalogoTramite
+    BodyConfigurarTramiteDto:
+      type: object
+      properties:
+        cite:
+          type: string
+          example: AGETIC/UNIDAD
+        vigencia:
+          type: number
+          example: 1
+      required:
+        - cite
+        - vigencia
+    ActualizarEstadoCustomDto:
+      type: object
+      properties:
+        estadoCustom:
+          type: string
+      required:
+        - estadoCustom
+    TramiteArchivoRespaldoDto:
+      type: object
+      properties:
+        idTramitePaso:
+          type: string
+          example: d05a6547-e8d1-441a-ae9d-d3dc959d14c8
+        idTramiteCertificacion:
+          type: string
+          example: d05a6547-e8d1-441a-ae9d-d3dc959d14c8
+      required:
+        - idTramitePaso
+        - idTramiteCertificacion
+    CrearFlujoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: Mi Flujo
+        descripcion:
+          type: string
+          example: Descripcion de mi flujo
+        idTramite:
+          type: string
+          example: 0462bd6b-b6bd-452d-8979-3b757b08477b
+      required:
+        - nombre
+        - descripcion
+        - idTramite
+    ActualizarFlujoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: Mi Flujo
+        descripcion:
+          type: string
+          example: Descripcion de mi flujo
+        idTramite:
+          type: string
+          example: 0462bd6b-b6bd-452d-8979-3b757b08477b
+      required:
+        - nombre
+        - descripcion
+        - idTramite
+    PublicarFlujoDto:
+      type: object
+      properties:
+        tipoVersion:
+          type: string
+          example: MAYOR
+          enum:
+            - MAYOR
+            - MENOR
+      required:
+        - tipoVersion
+    GuardarPosicionesFlujo:
+      type: object
+      properties: {}
+    ExportarFlujoDto:
+      type: object
+      properties:
+        nombre:
+          type: string
+          example: Mi Flujo
+        contrasena:
+          type: string
+          example: S1EECLQE1A
+      required:
+        - nombre
+        - contrasena
+    ImportarFlujoDto:
+      type: object
+      properties:
+        contrasena:
+          type: string
+          example: S1EECLQE1A
+        idTramite:
+          type: string
+          example: 0462bd6b-b6bd-452d-8979-3b757b08477b
+        reasignacionesGrupos:
+          example: >-
+            [{"idGrupo":"0462bd6b-b6bd-452d-8979-3b757b08477b","idGrupoImportado":"12345678-abcd-1234-efgh-567890abcdef"}]
+          description: Debe enviarse como un string en formato JSON
+          type: array
+          items:
+            type: string
+      required:
+        - contrasena
+        - idTramite
+        - reasignacionesGrupos
+    PosicionDto:
+      type: object
+      properties:
+        x:
+          type: number
+        'y':
+          type: number
+      required:
+        - x
+        - 'y'
+    CrearNodoDto:
+      type: object
+      properties:
+        posicion:
+          $ref: '#/components/schemas/PosicionDto'
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        tipo:
+          type: string
+        idFlujo:
+          type: string
+        id:
+          type: string
+      required:
+        - posicion
+        - nombre
+        - descripcion
+        - tipo
+        - idFlujo
+        - id
+    MarkerEndDto:
+      type: object
+      properties:
+        type:
+          type: string
+          example: arrowClosed
+      required:
+        - type
+    MetadataDto:
+      type: object
+      properties:
+        animacion:
+          type: boolean
+          example: true
+        markerEnd:
+          allOf:
+            - $ref: '#/components/schemas/MarkerEndDto'
+      required:
+        - animacion
+        - markerEnd
+    CrearConexionDto:
+      type: object
+      properties:
+        idNodo:
+          type: string
+          example: f6d9821f-1c10-4211-9515-a571c0e0b7c9
+        destino:
+          type: string
+          example: a6b9821f-1c10-4211-9515-a571c0e0b7c9
+        tipo:
+          type: string
+          example: CONTINUAR
+        id:
+          type: string
+          example: b6d9821f-1c10-4211-9515-a571c0e0b7c9
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/MetadataDto'
+      required:
+        - idNodo
+        - destino
+        - tipo
+        - id
+        - metadata

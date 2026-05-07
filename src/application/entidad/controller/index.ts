@@ -1,0 +1,7 @@
+export { ArchivoController } from './archivo.controller'
+export { CatalogoEntidadController } from './catalogo-entidad.controller'
+export { CredencialController } from './credencial.controller'
+export { EntidadController } from './entidad.controller'
+export { FormPeticionController } from './form-peticion.controller'
+export { FormularioController } from './formulario.controller'
+export { PeticionController } from './peticion.controller'

@@ -1,0 +1,20 @@
+#ignoring dirs
+./node_modules
+./dist
+./.next
+./.nuxt
+
+#ignoring dotfiles
+.dockerignore
+.env.sample
+.gitignore
+.git
+
+#ignoring markdown files
+*.md
+
+*ockerfile*
+*docker-compose*
+
+./.gitlab-ci.yml
+./.gitlab
